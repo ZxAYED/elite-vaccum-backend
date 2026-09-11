@@ -9,9 +9,8 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
-.env
 repomix-output.xml
 package-lock.json
 # never commit any .env variant (backups, per-env copies)
-.env.*
 !.env.example
+config.bat
