@@ -13,13 +13,16 @@ export class CloudinaryUploadService {
 
   constructor(private readonly configService: ConfigService) {
     const cloudName =
-      this.configService.get<string>('CLOUDINARY_CLOUD_NAME') || '';
+      this.configService.get<string>('CLOUDINARY_CLOUD_NAME')?.trim();
     const apiKey =
-      this.configService.get<string>('CLOUDINARY_API_KEY') || '';
+      this.configService.get<string>('CLOUDINARY_API_KEY')?.trim();
     const apiSecret =
-      this.configService.get<string>('CLOUDINARY_API_SECRET') ||
-      '';
+      this.configService.get<string>('CLOUDINARY_API_SECRET')?.trim();
 
+    if (!cloudName || !apiKey || !apiSecret) {
+      const missing = [!cloudName && 'CLOUDINARY_CLOUD_NAME', !apiKey && 'CLOUDINARY_API_KEY', !apiSecret && 'CLOUDINARY_API_SECRET'].filter(Boolean);
+      throw new Error('Missing required Cloudinary configuration: ' + missing.join(', '));
+    }
     cloudinary.config({
       cloud_name: cloudName,
       api_key: apiKey,
