@@ -9,7 +9,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB:-aryegrunzwieg}
     ports:
       - "5432:5432"
@@ -50,7 +50,7 @@ services:
       NODE_ENV: production
       PORT: "3000"
       # Container-network hostnames override whatever .env points at.
-      DATABASE_URL: postgresql://${POSTGRES_USER:change_me@postgres:5432/${POSTGRES_DB:-aryegrunzwieg}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-aryegrunzwieg}
       REDIS_HOST: redis
       REDIS_PORT: "6379"
       RUN_MIGRATIONS: "true"

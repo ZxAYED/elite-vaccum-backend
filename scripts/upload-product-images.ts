@@ -6,11 +6,28 @@ import * as path from 'path';
 
 const prisma = new PrismaClient();
 
+// Require Cloudinary environment variables without hardcoded fallbacks
+const cloudinaryCloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
+const cloudinaryApiKey = process.env.CLOUDINARY_API_KEY?.trim();
+const cloudinaryApiSecret = process.env.CLOUDINARY_API_SECRET?.trim();
+
+const missingCloudinaryEnvVars = [
+  !cloudinaryCloudName && 'CLOUDINARY_CLOUD_NAME',
+  !cloudinaryApiKey && 'CLOUDINARY_API_KEY',
+  !cloudinaryApiSecret && 'CLOUDINARY_API_SECRET',
+].filter((name): name is string => Boolean(name));
+
+if (!cloudinaryCloudName || !cloudinaryApiKey || !cloudinaryApiSecret) {
+  throw new Error(
+    `Missing required Cloudinary environment variable(s): ${missingCloudinaryEnvVars.join(', ')}`,
+  );
+}
+
 // Configure Cloudinary
 cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME || '',
-  api_key: process.env.CLOUDINARY_API_KEY || '',
-  api_secret: process.env.CLOUDINARY_API_SECRET || '',
+  cloud_name: cloudinaryCloudName,
+  api_key: cloudinaryApiKey,
+  api_secret: cloudinaryApiSecret,
   secure: true,
 });
 
