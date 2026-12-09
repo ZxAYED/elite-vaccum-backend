@@ -7,7 +7,17 @@ coverage
 # ── secrets: never bake these into a layer ──
 .env
 .env.*
-!.env.example
+**/.env
+**/.env.*
+**/.envrc
+!**/.env.example
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/credentials.json
+**/service-account*.json
+**/recovery-reports
 
 # ── vcs / editor / ci ──
 .git
@@ -38,3 +48,5 @@ repomix-output.xml
 Dockerfile.zip
 uploads
 tmp
+docker-image*.tar
+docker-image*.tar.gz

@@ -186,9 +186,10 @@ export class SettingsService implements OnModuleInit {
   // LEGAL & POLICIES MANAGEMENT
 
 
-  async getPolicies() {
+  async getPolicies(includeDrafts = false) {
     const policies = await this.prisma.legalPolicy.findMany({
       orderBy: { createdAt: 'asc' },
+      ...(includeDrafts ? {} : { where: { status: 'Published' } }),
     });
 
     const publishedCount = policies.filter((p) => p.status === 'Published').length;
@@ -205,12 +206,12 @@ export class SettingsService implements OnModuleInit {
     };
   }
 
-  async getPolicyBySlug(slug: string) {
+  async getPolicyBySlug(slug: string, includeDrafts = false) {
     const policy = await this.prisma.legalPolicy.findUnique({
       where: { slug: slug.toLowerCase().trim() },
     });
 
-    if (!policy) {
+    if (!policy || (!includeDrafts && policy.status !== 'Published')) {
       throw new NotFoundException('Policy not found');
     }
 
