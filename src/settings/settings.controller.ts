@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   Param,
   Patch,
   Post,
@@ -15,6 +16,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { CurrentUser, RequestUser } from 'src/common/decorator/currentUser.decorator';
 import { Public, Roles } from 'src/common/decorator/rolesDecorator';
 import { CreateFaqDto, UpdateFaqDto } from './dto/create-faq.dto';
 import { CreatePolicyDto, UpdatePolicyDto } from './dto/create-policy.dto';
@@ -97,19 +99,26 @@ export class SettingsController {
 
   @Get('policies')
   @Public()
+  @Header('Cache-Control', 'private, no-store')
   @ApiOperation({ summary: 'List all legal policies (Terms of Service, Privacy Policy, etc.)' })
   @ApiResponse({ status: 200, description: 'List of policies' })
-  async getPolicies() {
-    return this.settingsService.getPolicies();
+  async getPolicies(@CurrentUser() user: RequestUser | null) {
+    const includeDrafts = user?.isActive === true && user.role === 'ADMIN';
+    return this.settingsService.getPolicies(includeDrafts);
   }
 
   @Get('policies/:slug')
   @Public()
+  @Header('Cache-Control', 'private, no-store')
   @ApiOperation({ summary: 'Get specific legal policy content by slug (e.g. "terms", "privacy")' })
   @ApiResponse({ status: 200, description: 'Policy details' })
   @ApiResponse({ status: 404, description: 'Policy not found' })
-  async getPolicyBySlug(@Param('slug') slug: string) {
-    return this.settingsService.getPolicyBySlug(slug);
+  async getPolicyBySlug(
+    @Param('slug') slug: string,
+    @CurrentUser() user: RequestUser | null,
+  ) {
+    const includeDrafts = user?.isActive === true && user.role === 'ADMIN';
+    return this.settingsService.getPolicyBySlug(slug, includeDrafts);
   }
 
   @Post('policies')

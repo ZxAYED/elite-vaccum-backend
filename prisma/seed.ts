@@ -7,14 +7,18 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('🌱 Starting database seed (Pure JS/Prisma Client)...');
 
-  const defaultPassword = process.env.SEED_DEFAULT_PASSWORD || 'Password123!';
+  const defaultPassword = process.env.SEED_DEFAULT_PASSWORD;
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  if (!defaultPassword?.trim() || !adminEmail) {
+    throw new Error('Set SEED_DEFAULT_PASSWORD and ADMIN_EMAIL explicitly before running the seed.');
+  }
+
   const saltRounds = 10;
   const passwordHash = await bcrypt.hash(defaultPassword, saltRounds);
 
 
   // 1. SEED ADMIN USER
 
-  const adminEmail = (process.env.ADMIN_EMAIL || 'admin@elitecentralvac.com').toLowerCase();
   const admin = await prisma.user.upsert({
     where: { email: adminEmail },
     update: {

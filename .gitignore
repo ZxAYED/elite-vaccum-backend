@@ -1,5 +1,9 @@
 node_modules
 # Keep environment variables out of version control
+.env
+.env.*
+.envrc
+!.env.example
 
 dist
 generated
@@ -10,7 +14,20 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 repomix-output.xml
-package-lock.json
-# never commit any .env variant (backups, per-env copies)
-!.env.example
 config.bat
+
+# Private credentials and local output
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+*.tmp
+.tmp/
+.vscode/
+.idea/
+Dockerfile.zip
+docker-image*.tar
+docker-image*.tar.gz
+recovery-reports/
